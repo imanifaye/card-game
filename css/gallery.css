@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Gallery page (gallery.html). Tokens, buttons and type come from style.css.
+   Card JPGs are uploaded with square corners and no shadow (js/app.js →
+   renderGalleryJpg); the corners and the 4px hard shadow are drawn here,
+   scaled from the 334 × 468 Figma card so they match the PNG export.
+   ========================================================================== */
+
+.gallery-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 16px 96px;
+}
+
+.gallery-head {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  margin-bottom: 48px;
+}
+.gallery-head .lede { text-wrap: balance; }
+.gallery-count { margin: 0; min-height: 1.5em; color: var(--muted); font-size: 14px; }
+.gallery-count:empty { display: none; }
+
+.gallery-page > .status { margin: 0 auto 24px; }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 36px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 44px 32px; }
+}
+
+.g-card figure {
+  --u: calc(100cqw / 334);               /* one Figma px at this size (resolved in the children) */
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+/* .g-float > .g-deal > .g-holo > img + .c-foil + .c-glare
+   .g-deal    the hover lift and the deal-in, so the foil moves with the card
+   .g-holo    the card face. Tilts toward the pointer like the cards on the
+              other pages (--rx/--ry, set by js/gallery.js), and on Rare and
+              Legendary cards wears the holo from style.css: the drift loop,
+              and the light glides to the pointer while you hover */
+.g-deal {
+  width: calc(100% - 4 * var(--u));      /* leave room for the shadow */
+  perspective: 900px;
+  transition: translate 200ms var(--ease);
+}
+@media (hover: hover) {
+  .g-card:hover .g-deal { translate: 0 -6px; }
+}
+
+.g-holo {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  /* eases back flat when you leave; tracks the pointer closely while tilting */
+  transition: transform 500ms var(--ease), --k 700ms var(--ease);
+  position: relative;
+  aspect-ratio: 334 / 468;
+  border-radius: 2.4% / 1.71%;           /* 8px on a 334 × 468 card */
+  background: var(--g-bg);               /* shows while the image loads */
+  box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 0 var(--g-shadow), var(--shadow-sm);
+  isolation: isolate;                    /* the foil blends with this card only */
+}
+.g-holo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.g-holo.is-tilting { transition-duration: 120ms, 700ms; transition-timing-function: linear, var(--ease); }
+/* the image already includes the card's border, so the foil sits flush */
+.g-holo :is(.c-foil, .c-glare) { inset: 0; }
+/* the grid can hold dozens: only cards on screen keep their light moving */
+.g-holo.is-offscreen { animation-play-state: paused; }
+
+/* Idle float, matching deck.html: a slow bob up 3% with a slight sway.
+   Its own wrapper, so it never fights the hover lift or deal-in on the img.
+   Speed, start point and sway direction are set per card in js/gallery.js. */
+.g-float {
+  animation: g-float var(--float-dur, 2.4s) cubic-bezier(0.37, 0, 0.63, 1) var(--float-delay, 0s) infinite alternate;
+}
+@keyframes g-float {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -3%; rotate: var(--float-rot, -0.6deg); }
+}
+
+.g-card figcaption {
+  display: grid;
+  min-width: 0;
+  padding-right: calc(4 * var(--u)); /* center under the card, not the shadow */
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.g-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A card added while the page is open is dealt in */
+.g-card.is-new .g-deal { animation: deal-in 600ms var(--ease) both; }
+@keyframes deal-in {
+  from { opacity: 0; translate: 0 -24px; rotate: -8deg; scale: 0.9; }
+  to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+.gallery-more { display: flex; justify-content: center; margin-top: 48px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-deal { transition: none; }
+  .g-float { animation: none; }
+  .g-card:hover .g-deal { translate: none; }
+  .g-holo { transform: none; transition: none; }
+  .g-card.is-new .g-deal { animation: none; }
+}

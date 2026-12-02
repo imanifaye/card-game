@@ -55,6 +55,10 @@
   --select: color-mix(in oklab, var(--muted-citron) 55%, var(--surface));
   --note: color-mix(in oklab, var(--sand-beige) 55%, var(--surface));
   --warn: color-mix(in oklab, var(--burnt-orange) 22%, var(--surface));
+  /* Home frame (the card back behind the intro) */
+  --frame-card: var(--surface);
+  --frame-border: var(--midnight-navy);
+  --frame-band: color-mix(in oklab, var(--slate-violet) 45%, var(--surface));
 
   /* Elevation: soft, deep, multi-layered */
   --shadow-subtle: rgb(43 45 67 / 0.08) 0 1px 3px 0, rgb(43 45 67 / 0.06) 0 1px 2px -1px;
@@ -95,6 +99,9 @@
     --select: color-mix(in oklab, var(--slate-violet) 55%, var(--surface));
     --note: color-mix(in oklab, var(--slate-violet) 40%, var(--surface));
     --warn: color-mix(in oklab, var(--burnt-orange) 35%, var(--surface));
+    --frame-card: var(--midnight-navy);
+    --frame-border: var(--muted-citron);
+    --frame-band: var(--slate-violet);
     --shadow-subtle: 0 0 0 1px rgb(250 235 206 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-sm: 0 0 0 1px rgb(250 235 206 / 0.07), 0 2px 6px rgb(0 0 0 / 0.4);
     --shadow-md: 0 0 0 1px rgb(250 235 206 / 0.07), 0 12px 20px rgb(0 0 0 / 0.4);
@@ -120,6 +127,9 @@
   --select: color-mix(in oklab, var(--slate-violet) 55%, var(--surface));
   --note: color-mix(in oklab, var(--slate-violet) 40%, var(--surface));
   --warn: color-mix(in oklab, var(--burnt-orange) 35%, var(--surface));
+  --frame-card: var(--midnight-navy);
+  --frame-border: var(--muted-citron);
+  --frame-band: var(--slate-violet);
   --shadow-subtle: 0 0 0 1px rgb(250 235 206 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 0 0 1px rgb(250 235 206 / 0.07), 0 2px 6px rgb(0 0 0 / 0.4);
   --shadow-md: 0 0 0 1px rgb(250 235 206 / 0.07), 0 12px 20px rgb(0 0 0 / 0.4);
@@ -192,73 +202,112 @@ p { text-wrap: pretty; }
 }
 .lede { margin: 0; color: var(--text-2); font-size: 17px; line-height: 1.5; max-width: 46ch; }
 
-/* Eyebrow reads as a pastel tag stuck on the page */
-.eyebrow {
-  justify-self: start;
-  margin: 0;
-  padding: 5px 12px;
-  border-radius: var(--r-pill);
-  background: var(--tag);
-  color: var(--tag-ink);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .quiz-wrap {
   display: grid;
   gap: 20px;
-  max-width: 600px;
+  max-width: 680px;   /* wide enough for the question titles to fit on two lines at full size */
   margin: 0 auto;
   padding: 56px 16px 96px;
 }
-/* Home page: content sits in the middle of the window */
-[data-screen="intro"]:not([hidden]) {
+/* Home page, quiz questions, camera permission and results loading: content sits in the middle of the window */
+[data-screen="intro"]:not([hidden]),
+[data-screen^="q"]:not([hidden]),
+[data-screen="name"]:not([hidden]),
+[data-screen="camera"]:not([hidden]),
+[data-screen="loading"]:not([hidden]) {
   display: grid;
   align-content: center;
   min-height: 100vh;
   min-height: 100dvh;
 }
-/* The fan above the title is taller than the text below it, which pushed the
-   title under the middle. Extra space at the bottom lifts the block so the title
-   lands about 45% down the window (optical center); it shrinks on short windows. */
-.intro { width: 100%; justify-items: center; text-align: center; padding-block: 40px calc(40px + min(180px, 20vh)); }
+/* The intro block (card fan + text) is centered in the window. Equal padding
+   top and bottom, so the space the fan reserves for its motion is what counts. */
+.intro { width: 100%; justify-items: center; text-align: center; padding-block: 40px; }
 .intro .lede { text-wrap: balance; }
 .intro .screen-title { font-size: clamp(44px, 9vw, 66px); line-height: 1.05; }
 
-/* Decorative fan of mini cards on the intro */
-.fan {
+/* Results loading: a blank card in the dealt card's colors gets scribbled in
+   (js/app.js → playLoading sets the --c-* colors and runs the GSAP timeline) */
+.loading { justify-items: center; text-align: center; gap: 28px; }
+.loading-title { font-size: clamp(26px, 6vw, 34px); }
+.loading-card {
+  container-type: inline-size;
   position: relative;
-  width: 220px;
-  height: 190px;
-  margin-bottom: 16px;
+  width: min(240px, 58vw);
+  aspect-ratio: 334 / 468;
+  overflow: hidden;
+  border: 2px solid var(--c-border, var(--line));
+  border-radius: 6px;
+  background: var(--c-bg, var(--surface));
+  box-shadow: 4px 4px 0 0 var(--c-shadow, var(--line));
 }
-.fan span {
+.loading-scribble {
   position: absolute;
-  left: 50%; bottom: 0;
-  width: 96px; height: 134px;   /* 334 × 468 at ~0.29 scale */
-  margin-left: -48px;
-  border: 1px solid var(--c-border);
-  border-radius: 3px;
-  /* Canvas and description box, drawn as two inset panels */
-  background:
-    linear-gradient(var(--c-canvas), var(--c-canvas)) 4px 4px / calc(100% - 8px) 78px no-repeat,
-    linear-gradient(var(--c-canvas), var(--c-canvas)) 4px calc(100% - 4px) / calc(100% - 8px) 29px no-repeat,
-    var(--c-bg);
-  box-shadow: 2px 2px 0 0 var(--midnight-navy), var(--shadow-xl);
-  transform-origin: 50% 120%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--c-title-color, currentColor);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.fan span:nth-child(1) { rotate: -16deg; translate: -14px 0; }
-.fan span:nth-child(2) { rotate: 0deg; translate: 0 -10px; z-index: 1; }
-.fan span:nth-child(3) { rotate: 16deg; translate: 14px 0; }
+
+/* Home frame, after assets/card/background example.svg, redrawn to the window size (js/home-frame.js) */
+.home-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 0;                 /* -1 would sit under the body background */
+  pointer-events: none;
+}
+.home-frame svg { display: block; }
+.home-frame ~ .intro { position: relative; z-index: 1; }
+.hf-card { fill: var(--frame-card); }
+.hf-rule { fill: none; stroke: var(--frame-border); }
+.hf-band { fill: none; stroke: var(--frame-band); }
+.hf-ornament [fill="#d7d36d"] { fill: var(--muted-citron); }
+.hf-ornament [fill="#616595"] { fill: var(--frame-band); }
+.hf-ornament [fill="#2b2d43"] { fill: var(--frame-card); }
+
+/* Card fan on the intro (js/card-fan.js, also deck-fan.html): a face-down
+   card with two blurred cards that fan out from behind it on a loop */
+.card-fan-stage {
+  --card-w: 200px;                          /* set by js/card-fan.js from the stage width */
+  --fan-blur: calc(var(--card-w) * 0.028);  /* how soft the cards behind the back are */
+  position: relative;
+  height: calc(var(--card-w) * 468 / 334 * 1.3);
+}
+/* The fan never rises into the top ~11% of its stage, so pull that space out
+   to keep the visible content centered */
+.intro .card-fan-stage { width: min(100%, 400px); margin-top: calc(var(--card-w) * 468 / 334 * -0.11); margin-bottom: 8px; }
+
+/* Choreography wrapper: GSAP moves it (x, y, scale, rotation) */
+.fan-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  margin-top: calc(var(--card-w) * 468 / 334 / -2);
+  pointer-events: none;
+}
+.fan-slot.is-blurred .card { filter: blur(var(--fan-blur)); }
+
+/* card-back.svg is 336.83 wide with a 332-wide card inside, so it sits a hair wider */
+.fan-back {
+  display: block;
+  width: calc(100% * 336.83 / 334);
+  height: auto;
+  margin-left: calc(100% * -1.415 / 334);
+}
 
 .progress { display: grid; gap: 10px; font-size: 14px; font-weight: 500; color: var(--muted); }
 /* One segment per question. The visible bar is 6px; the button around it
    is 24px tall (44px on touch screens) so it's easy to hit. */
 .progress-steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 6px;
   margin: -9px 0;
   padding: 0;
@@ -358,7 +407,9 @@ p { text-wrap: pretty; }
 
 .results-head {
   display: grid;
+  justify-items: center;   /* centers the narrower blurb (.lede max-width) too */
   gap: 12px;
+  text-align: center;
   max-width: 1200px;
   margin: 0 auto;
   padding: 40px 16px 0;
@@ -474,6 +525,63 @@ label.btn:has(+ #upload:focus-visible) { outline: 2px solid var(--focus); outlin
 
 .row-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 
+a.btn { text-decoration: none; }
+.group-text { margin: 0; color: var(--text-2); font-size: 15px; }
+
+/* Gallery opt-in: a plain checkbox, since it's a consent statement */
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.consent input {
+  width: 20px; height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--on);
+  cursor: pointer;
+}
+
+/* Customize → shader picker: pick-one chips, styled like the quiz answers */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 14px/1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition-property: scale, background-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease);
+}
+.chip:hover { background: var(--surface-hover); }
+.chip:active { scale: 0.96; }
+.chip[aria-checked="true"] {
+  background: var(--select);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.chip-tag {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .fx-note {
   justify-self: start;
   margin: -4px 0 0;
@@ -572,6 +680,52 @@ input[type="range"] {
   .card-wrap { width: min(100%, 380px); }
 }
 
+/* Card reveal (js/app.js → Card reveal). .card-flip turns in 3D: the face
+   (.card) and the back (.card-back-face, js/card-back.js) are its two sides. */
+.card-flip {
+  position: relative;
+  transform-style: preserve-3d;
+  outline: none;
+}
+.card-flip > .card,
+.card-back-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card-back-face {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+/* card-back.svg is 336.83 wide with a 332-wide card inside, so it sits a hair wider */
+.card-back-face svg {
+  display: block;
+  width: calc(100% * 336.83 / 334);
+  height: auto;
+  margin-left: calc(100% * -1.415 / 334);
+  filter: drop-shadow(calc(4 * 100cqw / 334) calc(4 * 100cqw / 334) 0 var(--slate-violet));
+}
+
+/* While the back is up: just the card and the prompt, in the middle of the window */
+[data-screen="results"].is-revealing:not([hidden]) { display: grid; align-content: center; min-height: 100vh; min-height: 100dvh; }
+.is-revealing .results-head,
+.is-revealing .controls,
+.is-revealing .status { display: none; }
+.is-revealing .layout { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-block: 24px; }
+.is-revealing .stage { position: static; width: 100%; }
+.is-revealing .card { pointer-events: none; }   /* the photo and its buttons wait for the face */
+.is-revealing .card-flip { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.is-revealing .card-flip:active { cursor: grabbing; }
+.is-revealing .card-flip:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; border-radius: 10px; }
+
+.flip-prompt { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.flip-prompt[hidden] { display: none; }
+.flip-prompt-title { margin: 0; font: 400 clamp(24px, 5vw, 30px)/1.1 var(--display); }
+.flip-prompt-hint { margin: 0; color: var(--muted); font-size: 14px; }
+.flip-prompt-hint span { display: inline-block; }
+
 .card {
   /* Defaults = The All-Nighter; js/app.js sets these from CARDS */
   --c-bg: #2b2d43;
@@ -617,6 +771,8 @@ input[type="range"] {
   isolation: isolate;
 }
 .card.is-tilting .card-tilt { transition-duration: 120ms, 300ms, 300ms, 300ms; transition-timing-function: linear, var(--ease), var(--ease), var(--ease); }
+/* the results card's lean is eased in js/app.js (GSAP), like the deck's */
+#card .card-tilt { transition-property: background-color, border-color, box-shadow; transition-duration: 300ms; transition-timing-function: var(--ease); }
 
 /* Canvas: the webcam frame (300 × 273) */
 .c-canvas {
@@ -655,17 +811,26 @@ input[type="range"] {
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
+  place-content: end center;    /* button below the drawing's face */
   justify-items: center;
-  gap: calc(10 * var(--u));
+  padding-bottom: calc(18 * var(--u));
   transition: opacity 200ms var(--ease);
 }
-.c-placeholder svg {
-  width: calc(66 * var(--u)); height: calc(66 * var(--u));
-  fill: none; stroke: currentColor; stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.7;
+.c-placeholder .btn { position: relative; }
+
+/* Hand-drawn portrait stand-in (js/placeholders.js), in the card's ink,
+   centered a little above the Canvas's bottom edge. Width and bottom match
+   PLACEHOLDER_WIDTH and PLACEHOLDER_BOTTOM, which the PNG export uses. */
+.c-portrait-art {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: 60%;
+  translate: -50% 0;
+  color: var(--c-on-canvas);
+  pointer-events: none;
 }
+.c-portrait-art svg { display: block; width: 100%; height: auto; fill: currentColor; }
 .c-canvas:not([data-source="none"]) .c-placeholder { opacity: 0; pointer-events: none; }
 /* Button inverts the Canvas colors so it reads on every card (≥ 4.6:1) */
 .c-placeholder .btn-primary,
@@ -709,6 +874,7 @@ input[type="range"] {
   white-space: nowrap;
   overflow: hidden;
   text-wrap: nowrap;
+  --halo: var(--c-bg);           /* see "Text over the holo" below */
 }
 
 /* Description box (300 × 100) */
@@ -724,6 +890,7 @@ input[type="range"] {
   background: var(--c-box);
 }
 .c-desc p {
+  --halo: var(--c-box);          /* see "Text over the holo" below */
   margin: 0;
   color: var(--c-body);
   font: 400 calc(22 * var(--u)) / calc(26 * var(--u)) Squarevetica, system-ui, sans-serif;
@@ -733,29 +900,143 @@ input[type="range"] {
   overflow: hidden;
 }
 
-/* Holo glare: only on Rare and Legendary cards, and only while you tilt them */
-.c-foil {
+/* Holo: the Pokémon "V" card shine, adapted from Simon Goellner's
+   pokemon-cards-css (codepen.io/simeydotme/pen/abYWJdX).
+   Only on Rare and Legendary cards. It follows the pointer while you tilt
+   a card, and sweeps across on its own while the cards float in the deck
+   and the home-page fan.
+   .c-foil      rainbow bands × diagonal metal sheen × grain, color-dodged onto the card
+   .c-foil::after the same stack, mirrored and soft-lit, so the bands cross each other
+   .c-glare     a soft light spot that follows the pointer */
+
+/* Where the light sits (--lx/--ly, 0–100%) is a blend of two positions:
+     --mx/--my  set by JS: the pointer while you tilt, or the reveal's sweep
+     --dx/--dy  the idle drift loop (floating cards, the settled results card)
+   --k fades between them (0 = drift, 1 = pointer) and the drift keeps running
+   underneath, so hovering a drifting card glides the light over to the
+   pointer, and leaving glides it back into the loop, instead of snapping.
+   Registered so they can be animated and transitioned. */
+@property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --dx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --dy { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --k  { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.card,
+.g-holo {   /* .g-holo: a gallery card image wearing the same foil (css/gallery.css) */
+  --lx: calc(var(--dx) * (1 - var(--k)) + var(--mx) * var(--k));
+  --ly: calc(var(--dy) * (1 - var(--k)) + var(--my) * var(--k));
+  /* the light (0–100%) moves the foil across a narrower 37–63% / 33–67% range */
+  --posx: calc(37% + var(--lx) * 0.26);
+  --posy: calc(33% + var(--ly) * 0.34);
+  transition: --k 700ms var(--ease);
+}
+
+.c-foil,
+.c-foil::after,
+.c-glare {
   position: absolute;
   inset: calc(-2 * var(--u));
   border-radius: inherit;
   pointer-events: none;
-  background:
-    linear-gradient(115deg,
-      transparent 20%,
-      rgb(255 80 180 / 0.55) 36%,
-      rgb(80 230 255 / 0.55) 48%,
-      rgb(255 240 90 / 0.5) 60%,
-      transparent 76%);
-  background-size: 260% 260%;
-  background-position: var(--mx) var(--my);
-  mix-blend-mode: color-dodge;
+}
+.c-foil,
+.c-glare {
+  z-index: 1;
   opacity: 0;
   transition: opacity 300ms var(--ease);
 }
-.card:not([data-rarity="common"]).is-tilting .c-foil { opacity: 0.6; }
+.c-foil::after {
+  content: "";
+  inset: 0;
+}
+
+.c-foil,
+.c-foil::after {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='10' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='500' height='500' fill='%23000'/%3E%3Crect width='500' height='500' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+  --space: 5%;
+  --angle: 133deg;
+  --imgsize: 500px;
+  background-image:
+    var(--grain),
+    repeating-linear-gradient(0deg,
+      #ff7773 calc(var(--space) * 1), #ffed5f calc(var(--space) * 2),
+      #a8ff5f calc(var(--space) * 3), #83fff7 calc(var(--space) * 4),
+      #7894ff calc(var(--space) * 5), #d875ff calc(var(--space) * 6),
+      #ff7773 calc(var(--space) * 7)),
+    repeating-linear-gradient(var(--angle),
+      #0e152e 0%, #8fa3a3 3.8%, #8fc1c1 4.5%, #8fa3a3 5.2%, #0e152e 10%, #0e152e 12%),
+    radial-gradient(farthest-corner circle at var(--lx) var(--ly),
+      rgb(0 0 0 / 0.1) 12%, rgb(0 0 0 / 0.15) 20%, rgb(0 0 0 / 0.25) 120%);
+  background-blend-mode: screen, hue, hard-light;
+  background-size: var(--imgsize), 200% 700%, 300%, 200%;
+  background-position: center, 0% var(--posy), var(--posx) var(--posy), var(--posx) var(--posy);
+}
+.c-foil {
+  filter: brightness(0.95) contrast(2.95) saturate(0.6);
+  mix-blend-mode: color-dodge;
+}
+.c-foil::after {
+  background-size: var(--imgsize), 200% 400%, 195%, 200%;
+  background-position: center, 0% var(--posy), calc(var(--posx) * -1) calc(var(--posy) * -1), var(--posx) var(--posy);
+  filter: brightness(1) contrast(2.5) saturate(1.75);
+  mix-blend-mode: soft-light;
+}
+
+.c-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--lx) var(--ly),
+    rgb(255 255 255 / 0.9) 10%, rgb(255 255 255 / 0.65) 22%, rgb(0 0 0 / 0.5) 90%);
+  mix-blend-mode: overlay;
+}
+
+.card:not([data-rarity="common"]):is(.is-tilting, .is-shining) :is(.c-foil, .c-glare) { opacity: 1; }
+
+/* Text over the holo: the title and description sit above the foil so the
+   shine passes behind the words, not through them, with a tight outline and
+   a wider glow in the colour behind them (--halo) to hold off bright bands */
+.c-title,
+.c-desc p {
+  position: relative;
+  z-index: 2;
+  text-shadow:
+    0 0 calc(1 * var(--u)) var(--halo),
+    0 0 calc(1 * var(--u)) var(--halo),
+    0 0 calc(2 * var(--u)) var(--halo),
+    0 0 calc(4 * var(--u)) var(--halo),
+    0 0 calc(8 * var(--u)) var(--halo);
+}
+
+/* Drifting shine: floating cards (deck, home-page fan, gallery) and the
+   results card once its reveal has settled. The loop always runs on these
+   cards; --k: 0 hands the light to it while nobody is hovering, and while the
+   reveal is driving the light itself (.is-shining: the flip and the slide
+   into place) --k stays 1. */
+:is(.deck-float, .fan-float) .card:not([data-rarity="common"]),
+[data-screen="results"] .card-flip > .card:not([data-rarity="common"]),
+.g-holo:not([data-rarity="common"]) {
+  animation: holo-drift var(--holo-dur, 6.5s) ease-in-out var(--holo-delay, 0s) infinite;
+}
+:is(.deck-float, .fan-float) .card:not([data-rarity="common"]):not(.is-tilting),
+[data-screen="results"]:not(.is-revealing) .card-flip > .card:not([data-rarity="common"]):not(.is-tilting, .is-shining),
+.g-holo:not([data-rarity="common"]):not(.is-tilting) {
+  --k: 0;
+}
+:is(.deck-float, .fan-float) .card:not([data-rarity="common"]) :is(.c-foil, .c-glare),
+[data-screen="results"]:not(.is-revealing) .card-flip > .card:not([data-rarity="common"]) :is(.c-foil, .c-glare),
+.g-holo:not([data-rarity="common"]) :is(.c-foil, .c-glare) { opacity: 0.9; }
+/* each card on its own rhythm, like the float */
+:is(.deck-slot, .fan-slot):nth-child(3n + 2) .card { --holo-delay: -2.2s; --holo-dur: 7.3s; }
+:is(.deck-slot, .fan-slot):nth-child(3n + 3) .card { --holo-delay: -4.1s; --holo-dur: 5.9s; }
+@keyframes holo-drift {
+  0%, 100% { --dx: 12%; --dy: 18%; }
+  25%      { --dx: 82%; --dy: 30%; }
+  50%      { --dx: 90%; --dy: 86%; }
+  75%      { --dx: 22%; --dy: 72%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .card-tilt, .card.is-tilting .card-tilt { transition: none; transform: none; }
   .c-flash.is-on { animation: none; }
   .screen:not([hidden]) { animation: none; }
+  :is(.deck-float, .fan-float, .card-flip) .card, .g-holo { animation: none; }
 }

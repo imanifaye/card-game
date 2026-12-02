@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Card fan prototype page (deck-fan.html → js/deck-fan.js)
+   The fan's own styles (.card-fan-stage, .fan-slot, .fan-back) are in
+   style.css, shared with the home page; this file only lays out the page.
+   ========================================================================== */
+
+.card-fan {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.card-fan .card-fan-stage { width: 100%; }
+
+.deck-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+}

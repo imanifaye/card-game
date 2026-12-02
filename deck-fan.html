@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Fan</title>
+  <meta name="description" content="Prototype: a face-down card with two blurred cards fanning out from behind it and floating back into the deck.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Double:wght@100..900&family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/deck-fan.css">
+</head>
+<body>
+  <main class="card-fan" id="fan" aria-label="A face-down card with two blurred cards fanning out from behind it.">
+    <div id="fanStage"></div>
+    <div class="deck-controls">
+      <button type="button" class="btn" id="playBtn">Pause</button>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/placeholders.js"></script>
+  <script src="js/card-back.js"></script>
+  <script src="js/card-fan.js"></script>
+  <script src="js/deck-fan.js"></script>
+</body>
+</html>

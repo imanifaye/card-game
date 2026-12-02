@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Spotlight carousel prototype (deck.html → js/deck.js)
+   The cards themselves are styled by style.css; this file only stages them.
+   3D: .deck sets the perspective, .deck-row keeps its slots in one 3D space
+   so the spotlit card (pushed forward in z) draws in front of the others.
+   ========================================================================== */
+
+.deck {
+  --card-w: 200px;               /* set by js/deck.js from the viewport */
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.deck-row {
+  position: relative;
+  width: 100%;
+  height: calc(var(--card-w) * 468 / 334 * 1.8);
+  transform-style: preserve-3d;
+}
+
+/* Choreography wrapper: GSAP moves it (x, y, z, scale, rotation) */
+.deck-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  margin-top: calc(var(--card-w) * 468 / 334 / -2);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.deck-slot[aria-current="true"] { cursor: default; }
+.deck-slot:focus-visible .card-tilt { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+/* Waiting cards rise a little under the pointer to show they're clickable */
+.deck .card { perspective: 900px; transition: translate 200ms var(--ease), --k 700ms var(--ease); }  /* --k: the holo's drift ↔ pointer blend (style.css) */
+@media (hover: hover) {
+  .deck-slot:not([aria-current="true"]):hover .card { translate: 0 -6px; }
+}
+
+/* GSAP smooths the pointer tilt, so drop the CSS transform transition */
+.deck .card-tilt { transition-property: background-color, border-color, box-shadow; }
+
+.deck-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck .card { transition: none; }
+}

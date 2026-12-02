@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Gallery · Design School is a Game</title>
+  <meta name="description" content="Every card players have dealt themselves in Design School is a Game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Double:wght@100..900&family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/gallery.css">
+</head>
+<body>
+  <main class="gallery-page">
+    <header class="gallery-head">
+      <h1 class="screen-title">The gallery</h1>
+      <p class="lede">Feel like you're being played? We've all been there. At least you're not the only clown in the circus.</p>
+      <p class="gallery-count num" id="galleryCount" aria-live="polite"></p>
+      <a class="btn btn-primary btn-lg" href="index.html">Make your card</a>
+    </header>
+
+    <p class="status" id="galleryStatus" role="status">Loading cards…</p>
+    <ul class="gallery-grid" id="galleryGrid"></ul>
+    <div class="gallery-more">
+      <button type="button" class="btn" id="moreBtn" hidden>Load more</button>
+    </div>
+  </main>
+
+  <script src="js/cards.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/gallery-config.js"></script>
+  <script src="js/gallery-client.js"></script>
+  <script src="js/gallery.js"></script>
+</body>
+</html>
